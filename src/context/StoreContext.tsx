@@ -246,7 +246,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalSaaSConfig = {
       ],
       active: true,
       permissions: {
-        enableStorefront: true,
+        enableStorefront: false,
         enableDiningTables: false,
         enablePDVBalcao: true,
         enableStockControl: false,
@@ -273,7 +273,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalSaaSConfig = {
       ],
       active: true,
       permissions: {
-        enableStorefront: true,
+        enableStorefront: false,
         enableDiningTables: false,
         enablePDVBalcao: true,
         enableStockControl: true,
@@ -300,7 +300,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalSaaSConfig = {
       ],
       active: true,
       permissions: {
-        enableStorefront: true,
+        enableStorefront: false,
         enableDiningTables: false,
         enablePDVBalcao: true,
         enableStockControl: true,
