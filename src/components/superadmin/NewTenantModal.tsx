@@ -708,7 +708,7 @@ export const NewTenantModal: React.FC<NewTenantModalProps> = ({
 
                               <div className={`w-full py-1.5 px-2 rounded-xl text-center font-bold text-[11px] transition-all ${
                                 isSelected
-                                  ? 'bg-white text-slate-900 shadow-sm'
+                                  ? 'bg-white !text-slate-900 shadow-sm'
                                   : isLight
                                   ? 'bg-slate-100 text-slate-700 group-hover:bg-sky-50 group-hover:text-sky-600'
                                   : 'bg-[#1C2631] text-slate-300 group-hover:bg-[#253342] group-hover:text-white'

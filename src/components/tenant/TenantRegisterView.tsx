@@ -58,6 +58,15 @@ export const TenantRegisterView: React.FC<TenantRegisterViewProps> = ({ onSucces
   // Estados do Filtro de Ramo no Celular (conforme Imagem 2)
   const [isBranchFilterOpen, setIsBranchFilterOpen] = useState(false);
   const [branchSearchQuery, setBranchSearchQuery] = useState('');
+  const [waitlistSegment, setWaitlistSegment] = useState<typeof BUSINESS_SEGMENTS[number] | null>(null);
+
+  // 4 comércios ativos para o lançamento inicial controlado
+  const ACTIVE_LAUNCH_SEGMENTS: BusinessSegmentType[] = [
+    'pizzaria',
+    'restaurante_lanchonete',
+    'adega',
+    'mercadinho_emporio',
+  ];
 
   // Form fields (para o computador e mobile)
   const [storeName, setStoreName] = useState('');
@@ -459,17 +468,29 @@ export const TenantRegisterView: React.FC<TenantRegisterViewProps> = ({ onSucces
                     <div className="max-h-56 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
                       {filteredBranches.map((seg) => {
                         const isSelected = selectedSegment === seg.id;
+                        const isAvailable = ACTIVE_LAUNCH_SEGMENTS.includes(seg.id);
                         return (
                           <button
                             key={seg.id}
                             type="button"
                             onClick={() => {
-                              setSelectedSegment(seg.id);
-                              setIsBranchFilterOpen(false);
-                              setBranchSearchQuery('');
+                              if (isAvailable) {
+                                setSelectedSegment(seg.id);
+                                setWaitlistSegment(null);
+                                setIsBranchFilterOpen(false);
+                                setBranchSearchQuery('');
+                              } else {
+                                setWaitlistSegment(seg);
+                                setIsBranchFilterOpen(false);
+                                setBranchSearchQuery('');
+                              }
                             }}
                             className={`w-full p-2.5 rounded-lg flex items-center gap-3 text-left transition-colors cursor-pointer ${
-                              isSelected
+                              !isAvailable
+                                ? isLight
+                                  ? 'hover:bg-amber-50/70 text-slate-500'
+                                  : 'hover:bg-amber-950/20 text-slate-400'
+                                : isSelected
                                 ? isLight
                                   ? 'bg-slate-100 text-slate-900 font-bold'
                                   : 'bg-slate-800 text-white font-bold'
@@ -480,13 +501,17 @@ export const TenantRegisterView: React.FC<TenantRegisterViewProps> = ({ onSucces
                           >
                             {/* Checkbox */}
                             <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                              isSelected
+                              !isAvailable
+                                ? isLight
+                                  ? 'border-amber-300 bg-amber-50'
+                                  : 'border-amber-500/40 bg-amber-500/10'
+                                : isSelected
                                 ? 'bg-sky-500 border-sky-500 text-white'
                                 : isLight
                                 ? 'border-slate-300 bg-white'
                                 : 'border-slate-600 bg-transparent'
                             }`}>
-                              {isSelected && (
+                              {isSelected && isAvailable && (
                                 <Check className="w-3 h-3 text-white stroke-[3]" />
                               )}
                             </div>
@@ -496,6 +521,17 @@ export const TenantRegisterView: React.FC<TenantRegisterViewProps> = ({ onSucces
                             <span className="text-xs font-semibold flex-1 truncate">
                               {seg.title}
                             </span>
+
+                            {/* Selo de disponibilidade */}
+                            {isAvailable ? (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">
+                                Disponível
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30 shrink-0">
+                                Em Breve
+                              </span>
+                            )}
                           </button>
                         );
                       })}
@@ -505,6 +541,58 @@ export const TenantRegisterView: React.FC<TenantRegisterViewProps> = ({ onSucces
                           Nenhum ramo encontrado para "{branchSearchQuery}"
                         </p>
                       )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Card VIP para segmentos em desenvolvimento (Lista de Espera / Acesso Antecipado) */}
+                {waitlistSegment && (
+                  <div className={`mt-3 p-4 rounded-2xl border space-y-2.5 transition-all ${
+                    isLight
+                      ? 'bg-gradient-to-br from-amber-50 to-orange-50/70 border-amber-300 text-slate-800 shadow-sm'
+                      : 'bg-gradient-to-br from-amber-950/40 to-orange-950/20 border-amber-500/40 text-slate-100 shadow-lg'
+                  }`}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl leading-none">{waitlistSegment.emoji}</span>
+                        <div>
+                          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                            Em Desenvolvimento • Acesso Antecipado
+                          </span>
+                          <h4 className="text-sm font-extrabold mt-1">
+                            {waitlistSegment.title} chega em breve!
+                          </h4>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setWaitlistSegment(null)}
+                        className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                        title="Fechar aviso"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <p className={`text-xs leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
+                      Estamos finalizando os recursos exclusivos para <strong>{waitlistSegment.title}</strong> para entregar uma experiência impecável. Quer ser um dos primeiros a testar com condições especiais de lançamento? Fale com nossa equipe agora e peça sua liberação VIP!
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <a
+                        href={`https://wa.me/55${(globalConfig?.supportPhone || '11999999999').replace(/\D/g, '')}?text=${encodeURIComponent(
+                          `Olá! Tenho interesse no NUVI para o segmento de *${waitlistSegment.title}* e gostaria de solicitar acesso antecipado para teste!`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+                      >
+                        <span>Quero Acesso Antecipado no WhatsApp</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </a>
+                      <span className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                        Ou escolha uma das 4 categorias já liberadas acima.
+                      </span>
                     </div>
                   </div>
                 )}
@@ -684,10 +772,39 @@ export const TenantRegisterView: React.FC<TenantRegisterViewProps> = ({ onSucces
 
               {/* 3. Seleção do Plano Ativo para Teste Gratuito */}
               <div className="space-y-1.5 pt-1">
-                <div className="flex items-center justify-between">
-                  <label className={`block text-xs font-semibold ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                    3. Escolha seu Plano ({officialNuviPlans.length} opções disponíveis) *
-                  </label>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <label className={`block text-xs font-semibold ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                      3. Escolha seu Plano ({officialNuviPlans.length} opções disponíveis) *
+                    </label>
+                    {/* Ícone sutil de informação sobre como funciona o Delivery */}
+                    <div className="relative group inline-flex items-center">
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-sky-500 transition-colors cursor-help"
+                        title="Como funciona o Delivery no NUVI?"
+                      >
+                        <Info className="w-3.5 h-3.5 text-sky-500" />
+                        <span className="hidden sm:inline">Sobre o Delivery</span>
+                      </button>
+
+                      {/* Janelinha sutil ao passar o mouse ou focar */}
+                      <div className={`invisible group-hover:visible group-focus-within:visible opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-150 absolute left-0 bottom-full mb-2 z-50 w-72 sm:w-80 p-3.5 rounded-xl border text-left shadow-xl pointer-events-none ${
+                        isLight
+                          ? 'bg-white border-slate-200 text-slate-700 shadow-slate-900/10'
+                          : 'bg-[#0B0F14] border-neutral-800 text-slate-200 shadow-black/60'
+                      }`}>
+                        <p className="text-xs font-bold text-sky-500 mb-1 flex items-center gap-1.5">
+                          <span>🛵 Como funciona o Delivery Próprio?</span>
+                        </p>
+                        <ul className="text-[11px] space-y-1 leading-relaxed">
+                          <li>• <strong>Zero comissão iFood:</strong> 100% do lucro fica com você.</li>
+                          <li>• <strong>Painel + WhatsApp:</strong> O pedido toca no painel e também vai organizado pro seu WhatsApp.</li>
+                          <li>• <strong>Entrega própria:</strong> Você usa seu motoboy ou parceiro (com botão de <strong>Rota GPS</strong> no painel) ou retirada no balcão.</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setIsPlansInfoModalOpen(true)}

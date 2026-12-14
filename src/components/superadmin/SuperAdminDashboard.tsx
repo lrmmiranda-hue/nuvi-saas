@@ -821,10 +821,10 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           {/* Janelinha Flutuante Acima de Tudo na Frente (z-[9999] e fundo 100% nítido) */}
                           <div className={`invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-150 absolute left-0 ${
                             index === 0 ? 'top-full mt-2' : 'bottom-full mb-2'
-                          } z-[9999] w-72 sm:w-80 p-4 rounded-2xl border-2 shadow-[0_25px_60px_rgba(0,0,0,0.85)] pointer-events-none text-left drop-shadow-2xl ${
+                          } z-[9999] w-72 sm:w-80 p-4 rounded-2xl border shadow-xl pointer-events-none text-left ${
                             themeMode === 'light' 
-                              ? 'bg-white border-sky-400 text-slate-900 shadow-slate-400/40' 
-                              : 'bg-[#0B0F14] border-sky-500/60 text-white'
+                              ? 'bg-white border-slate-200 text-slate-900 shadow-slate-900/10' 
+                              : 'bg-[#0B0F14] border-neutral-800 text-white shadow-black/60'
                           }`}>
                             <div className="space-y-2 text-xs">
                               <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-neutral-800">
@@ -1006,8 +1006,15 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    handleDeleteTenantPrompt(tenant);
                                     setActiveMenuTenantId(null);
+                                    showConfirm({
+                                      title: 'Excluir Estabelecimento',
+                                      message: `Deseja realmente excluir a loja "${tenant.name}"? Esta ação removerá permanentemente a loja, seus produtos e pedidos.`,
+                                      confirmText: 'Sim, excluir loja',
+                                      cancelText: 'Cancelar',
+                                      variant: 'danger',
+                                      onConfirm: () => deleteTenant(tenant.id),
+                                    });
                                   }}
                                   className="w-full px-2.5 py-1.5 rounded-xl text-xs font-medium text-rose-500 hover:bg-rose-500/10 flex items-center gap-2 transition-colors cursor-pointer"
                                 >

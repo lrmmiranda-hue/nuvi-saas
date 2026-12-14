@@ -220,7 +220,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalSaaSConfig = {
       active: true,
       permissions: {
         enableStorefront: true,
-        enableDiningTables: true,
+        enableDiningTables: false,
         enablePDVBalcao: false,
         enableStockControl: false,
         enableDeliveryRadius: false,
@@ -247,7 +247,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalSaaSConfig = {
       active: true,
       permissions: {
         enableStorefront: true,
-        enableDiningTables: true,
+        enableDiningTables: false,
         enablePDVBalcao: true,
         enableStockControl: false,
         enableBarcodeScanner: true,
@@ -274,7 +274,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalSaaSConfig = {
       active: true,
       permissions: {
         enableStorefront: true,
-        enableDiningTables: true,
+        enableDiningTables: false,
         enablePDVBalcao: true,
         enableStockControl: true,
         enableDeliveryRadius: true,
@@ -301,7 +301,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalSaaSConfig = {
       active: true,
       permissions: {
         enableStorefront: true,
-        enableDiningTables: true,
+        enableDiningTables: false,
         enablePDVBalcao: true,
         enableStockControl: true,
         enableDeliveryRadius: true,
