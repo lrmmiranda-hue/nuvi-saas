@@ -1467,7 +1467,7 @@ export const OnboardingWizardModal: React.FC<OnboardingWizardModalProps> = ({
                           {/* Indicador de Seleção no Rodapé do Card */}
                           <div className={`mt-2.5 sm:mt-3 w-full py-1 sm:py-1.5 px-2 rounded-lg text-center font-bold text-[10px] sm:text-[11px] transition-all ${
                             isSelected
-                              ? 'bg-white text-slate-900 shadow-sm font-black'
+                              ? 'bg-white !text-slate-900 shadow-sm font-black'
                               : isLight
                               ? 'bg-slate-100 text-slate-700 group-hover:bg-sky-50 group-hover:text-sky-700'
                               : 'bg-neutral-800 text-neutral-300 group-hover:bg-neutral-750 group-hover:text-white'
