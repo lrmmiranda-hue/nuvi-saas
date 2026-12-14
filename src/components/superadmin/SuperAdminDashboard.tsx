@@ -773,7 +773,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       </td>
 
                       {/* 4. Renovação & Vencimento (Janelinha Acima de Tudo na Frente) */}
-                      <td className="py-3 px-3.5">
+                      <td className="py-3 px-3.5 text-right">
                         <div className="relative group inline-block">
                           {/* Badge Compacto */}
                           <div className="cursor-help">
