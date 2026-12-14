@@ -1011,6 +1011,71 @@ export const MasterSettingsModal: React.FC<MasterSettingsModalProps> = ({ isOpen
 
               </div>
 
+              {/* SEÇÃO: COMÉRCIOS LIBERADOS PARA CADASTRO PÚBLICO (CHAVINHAS) */}
+              <div className="pt-4 border-t border-slate-200 dark:border-[#1C2631] space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-1.5">
+                      <Store className="w-4 h-4 text-sky-500" />
+                      <span>Comércios Ativos para Venda & Teste Grátis</span>
+                    </h4>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Ligue a chavinha dos comércios que deseja liberar no cadastro público. Os desligados aparecem como "Em Breve" com botão de WhatsApp.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {BUSINESS_SEGMENTS.map((seg) => {
+                    const currentActive = globalConfig.activeSegments ?? [
+                      'pizzaria',
+                      'restaurante_lanchonete',
+                      'adega',
+                      'mercadinho_emporio',
+                    ];
+                    const isEnabled = currentActive.includes(seg.id);
+
+                    return (
+                      <div
+                        key={seg.id}
+                        className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition-colors ${
+                          isEnabled
+                            ? 'bg-emerald-500/5 border-emerald-500/30 dark:bg-emerald-500/10'
+                            : 'bg-slate-50/70 border-slate-200 dark:bg-[#0B0F14] dark:border-[#1C2631]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-base leading-none shrink-0">{seg.emoji}</span>
+                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                            {seg.title}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = isEnabled
+                              ? currentActive.filter((id) => id !== seg.id)
+                              : [...currentActive, seg.id];
+                            updateGlobalConfig({ activeSegments: updated });
+                          }}
+                          className={`relative w-10 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
+                            isEnabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-neutral-700'
+                          }`}
+                          title={isEnabled ? 'Desativar comércio no cadastro' : 'Ativar comércio no cadastro'}
+                        >
+                          <span
+                            className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform shadow-xs ${
+                              isEnabled ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="flex items-center justify-between pt-2">
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   Alterações de permissões são aplicadas em tempo real nos painéis selecionados.

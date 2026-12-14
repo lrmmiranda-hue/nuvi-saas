@@ -60,13 +60,11 @@ export const TenantRegisterView: React.FC<TenantRegisterViewProps> = ({ onSucces
   const [branchSearchQuery, setBranchSearchQuery] = useState('');
   const [waitlistSegment, setWaitlistSegment] = useState<typeof BUSINESS_SEGMENTS[number] | null>(null);
 
-  // 4 comércios ativos para o lançamento inicial controlado
-  const ACTIVE_LAUNCH_SEGMENTS: BusinessSegmentType[] = [
-    'pizzaria',
-    'restaurante_lanchonete',
-    'adega',
-    'mercadinho_emporio',
-  ];
+  // Comércios ativos para o cadastro público (controlados pelas chavinhas no Painel Master)
+  const ACTIVE_LAUNCH_SEGMENTS: BusinessSegmentType[] =
+    globalConfig?.activeSegments !== undefined
+      ? globalConfig.activeSegments
+      : ['pizzaria', 'restaurante_lanchonete', 'adega', 'mercadinho_emporio'];
 
   // Form fields (para o computador e mobile)
   const [storeName, setStoreName] = useState('');

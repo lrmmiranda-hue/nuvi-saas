@@ -424,6 +424,7 @@ export interface SaaSPromoBanner {
 export interface GlobalSaaSConfig {
   defaultPermissions: SaaSFeaturePermissions;
   segmentPermissions?: Partial<Record<BusinessSegmentType, Partial<SaaSFeaturePermissions>>>;
+  activeSegments?: BusinessSegmentType[];
   plans: SaaSSubscriptionPlan[];
   promoBanner: SaaSPromoBanner;
 }
