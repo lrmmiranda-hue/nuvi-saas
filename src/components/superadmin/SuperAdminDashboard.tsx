@@ -5,6 +5,7 @@ import { buildStoreUrl } from '../../utils/routes';
 import { getSegmentById } from '../../data/businessSegments';
 import { MasterSettingsModal } from './MasterSettingsModal';
 import { MediaBankModal } from './MediaBankModal';
+import { TenantInspectorDrawer } from './TenantInspectorDrawer';
 import { 
   Building2, 
   Store, 
@@ -72,6 +73,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
     logoutMaster,
     globalConfig,
     mediaLibrary,
+    isFeatureAllowed,
   } = useStore();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -80,6 +82,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
   const [isPixKeyModalOpen, setIsPixKeyModalOpen] = useState(false);
   const [isMediaBankModalOpen, setIsMediaBankModalOpen] = useState(false);
   const [activeMenuTenantId, setActiveMenuTenantId] = useState<string | null>(null);
+  const [inspectedTenantId, setInspectedTenantId] = useState<string | null>(null);
 
   const [masterPixKey, setMasterPixKey] = useState<string>(() => {
     try {
@@ -728,8 +731,17 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   return (
                     <tr
                       key={tenant.id}
-                      className={`transition-colors ${
-                        themeMode === 'light' 
+                      onClick={(e) => {
+                        const target = e.target as HTMLElement;
+                        if (target.closest('button, a, select, input')) return;
+                        setInspectedTenantId(tenant.id);
+                      }}
+                      className={`transition-colors cursor-pointer ${
+                        inspectedTenantId === tenant.id
+                          ? themeMode === 'light'
+                            ? 'bg-sky-50/80 text-slate-900'
+                            : 'bg-sky-950/30 text-white'
+                          : themeMode === 'light' 
                           ? 'hover:bg-slate-50/90 text-slate-800' 
                           : 'hover:bg-[#161D24] text-slate-200'
                       }`}
@@ -1389,6 +1401,36 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
       <MediaBankModal
         isOpen={isMediaBankModalOpen}
         onClose={() => setIsMediaBankModalOpen(false)}
+      />
+
+      {/* Gaveta Lateral de Gestão Rápida do Lojista */}
+      <TenantInspectorDrawer
+        tenant={tenants.find((t) => t.id === inspectedTenantId) || null}
+        themeMode={themeMode}
+        subInfo={
+          inspectedTenantId && tenants.find((t) => t.id === inspectedTenantId)
+            ? getSubscriptionInfo(tenants.find((t) => t.id === inspectedTenantId)!)
+            : null
+        }
+        onClose={() => setInspectedTenantId(null)}
+        onUpdateTenant={updateTenant}
+        onImpersonate={handleImpersonateTenant}
+        onOpenStorefront={handleOpenStorefront}
+        onLiberarPlano={handleLiberarPlano}
+        onSendWhatsAppCobrança={handleSendPixCobrançaWhatsApp}
+        onToggleBillingType={handleToggleBillingType}
+        onOpenOnboarding={onOpenOnboardingForTenant}
+        onDeleteTenant={(t) =>
+          showConfirm({
+            title: 'Excluir Estabelecimento',
+            message: `Deseja realmente excluir a loja "${t.name}"? Esta ação removerá permanentemente a loja, seus produtos e pedidos.`,
+            confirmText: 'Sim, excluir loja',
+            cancelText: 'Cancelar',
+            variant: 'danger',
+            onConfirm: () => deleteTenant(t.id),
+          })
+        }
+        isFeatureAllowed={isFeatureAllowed}
       />
     </div>
   );
