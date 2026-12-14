@@ -405,22 +405,19 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
           ? 'bg-white border-slate-200 shadow-xs text-slate-900'
           : 'bg-[#11161B] border-[#1C2631] text-white shadow-md'
       }`}>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-[10px] uppercase font-black px-2.5 py-1 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                 Super Admin Master
               </span>
-              <span className={`text-xs ${themeMode === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
-                Painel Unificado: Lojas, Assinaturas & Planos de Cobrança
+              <span className={`text-[11px] ${themeMode === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
+                Lojas, Assinaturas & Permissões
               </span>
             </div>
-            <h1 className={`text-2xl sm:text-3xl font-black tracking-tight ${themeMode === 'light' ? 'text-slate-900' : 'text-white'}`}>
-              Gestão Global de Estabelecimentos & Assinaturas
+            <h1 className={`text-xl sm:text-2xl font-black tracking-tight ${themeMode === 'light' ? 'text-slate-900' : 'text-white'}`}>
+              Gestão Global de Estabelecimentos
             </h1>
-            <p className={`text-xs sm:text-sm mt-1 ${themeMode === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
-              Gerencie lojas, acompanhe renovações, alterne entre planos mensais ou pré-pagos e acesse painéis e vitrines em um só lugar.
-            </p>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0 flex-nowrap self-start lg:self-center">
