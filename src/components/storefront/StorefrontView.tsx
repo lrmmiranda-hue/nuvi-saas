@@ -295,7 +295,7 @@ export const StorefrontView: React.FC = () => {
   }
 
   // If store is physical-only (online sales disabled)
-  if (currentTenant.config?.enableOnlineSales === false) {
+  if (currentTenant.config?.enableOnlineSales === false || !isFeatureAllowed('enableStorefront')) {
     return (
       <div className="max-w-md mx-auto my-12 p-8 rounded-3xl bg-neutral-900 border border-neutral-800 text-center space-y-4 shadow-xl">
         <div className="w-14 h-14 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center mx-auto">
