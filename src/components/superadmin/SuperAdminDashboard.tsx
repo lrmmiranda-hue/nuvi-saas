@@ -371,13 +371,20 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
   };
 
   const handleChangeTenantPlan = (tenantId: string, newPlan: TenantPlan) => {
+    const targetTenant = tenants.find((t) => t.id === tenantId);
+    const shouldEnableOnline = newPlan !== 'plan_balcao_pdv';
     updateTenant(tenantId, {
       plan: newPlan,
       monthlyPrice: PLAN_PRICES[newPlan] || 139.90,
+      config: {
+        ...(targetTenant?.config || {}),
+        enableOnlineSales: shouldEnableOnline,
+        enablePhysicalStore: newPlan !== 'plan_cardapio',
+      } as any,
     });
     showAlert({
       title: 'Plano Alterado!',
-      message: 'O plano do lojista foi atualizado com sucesso.',
+      message: 'O plano e a vitrine do lojista foram atualizados com sucesso.',
       variant: 'success'
     });
   };
