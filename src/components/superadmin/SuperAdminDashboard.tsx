@@ -796,7 +796,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           </div>
 
                           {/* Janelinha Flutuante Acima de Tudo na Frente (z-[9999] e fundo 100% nítido) */}
-                          <div className={`invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-150 absolute left-0 ${
+                          <div className={`invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-150 absolute right-0 ${
                             index === 0 ? 'top-full mt-2' : 'bottom-full mb-2'
                           } z-[9999] w-72 sm:w-80 p-4 rounded-2xl border shadow-xl pointer-events-none text-left ${
                             themeMode === 'light' 
