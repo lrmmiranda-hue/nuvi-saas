@@ -18,13 +18,13 @@ export const PlansComparisonTable: React.FC<PlansComparisonTableProps> = ({
   const plansData = [
     {
       id: 'plan_cardapio',
-      name: 'Cardápio QR Mesas & Vitrine',
-      badge: 'Iniciante / Salão',
-      tag: 'Mesas & QR',
+      name: 'Cardápio Digital & Vitrine',
+      badge: 'Iniciante',
+      tag: 'Vitrine Web',
       icon: '📱',
       price: globalConfig?.plans?.find(p => p.id === 'plan_cardapio')?.price ?? 49.90,
-      tables: true,
-      tablesText: 'QR Mesas',
+      tables: false,
+      tablesText: '',
       kds: false,
       delivery: false,
       pdv: false,
@@ -32,7 +32,7 @@ export const PlansComparisonTable: React.FC<PlansComparisonTableProps> = ({
       metrics: true,
       metricsText: 'Vendas & Caixa',
       highlight: false,
-      target: 'Bares e restaurantes que querem cardápio digital de mesa via QR Code'
+      target: 'Comércios que querem cardápio digital e pedidos online'
     },
     {
       id: 'plan_balcao_pdv',
@@ -41,8 +41,8 @@ export const PlansComparisonTable: React.FC<PlansComparisonTableProps> = ({
       tag: 'Frente de Caixa',
       icon: '⚡',
       price: globalConfig?.plans?.find(p => p.id === 'plan_balcao_pdv')?.price ?? 89.90,
-      tables: true,
-      tablesText: 'QR + Comandas',
+      tables: false,
+      tablesText: '',
       kds: false,
       delivery: false,
       pdv: true,
@@ -51,17 +51,17 @@ export const PlansComparisonTable: React.FC<PlansComparisonTableProps> = ({
       metrics: true,
       metricsText: 'Métricas & Vendas',
       highlight: true,
-      target: 'Lanchonetes e lojas de atendimento presencial ágil no balcão e salão'
+      target: 'Lanchonetes e lojas de atendimento presencial ágil no balcão'
     },
     {
       id: 'plan_delivery_estoque',
-      name: 'Delivery & Estoque Pro',
+      name: 'Vitrine + Balcão & Delivery',
       badge: 'Profissional',
-      tag: 'Estoque & Frete',
+      tag: 'Vitrine + PDV + Delivery',
       icon: '🚚',
       price: globalConfig?.plans?.find(p => p.id === 'plan_delivery_estoque')?.price ?? 139.90,
-      tables: true,
-      tablesText: 'QR + Comandas',
+      tables: false,
+      tablesText: '',
       kds: false,
       delivery: true,
       deliveryText: 'Frete KM',
@@ -72,17 +72,17 @@ export const PlansComparisonTable: React.FC<PlansComparisonTableProps> = ({
       metrics: true,
       metricsText: 'Métricas & Lucro',
       highlight: false,
-      target: 'Pizzarias, hamburguerias e entregas com alto volume de delivery'
+      target: 'Pizzarias, hamburguerias e entregas com vitrine, balcão e estoque'
     },
     {
       id: 'plan_nuvi_pro',
-      name: 'Nuvi Pro Total (Completo VIP)',
+      name: 'Nuvi Pro Total (Completo)',
       badge: 'Recomendado Master',
       tag: 'Tudo Incluso',
       icon: '👑',
       price: globalConfig?.plans?.find(p => p.id === 'plan_nuvi_pro')?.price ?? 199.90,
       tables: true,
-      tablesText: 'QR + Comandas',
+      tablesText: 'Mesas & Salão',
       kds: true,
       kdsText: 'KDS Cozinha',
       delivery: true,

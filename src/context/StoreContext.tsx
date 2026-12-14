@@ -258,7 +258,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalSaaSConfig = {
     },
     {
       id: 'plan_delivery_estoque',
-      name: 'Delivery & Estoque Profissional',
+      name: 'Vitrine + Balcão & Delivery',
       tagline: 'Autonomia total de entregas e estoque',
       price: 139.90,
       period: '/mês',
