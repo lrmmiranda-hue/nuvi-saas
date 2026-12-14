@@ -1409,7 +1409,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         themeMode={themeMode}
         subInfo={
           inspectedTenantId && tenants.find((t) => t.id === inspectedTenantId)
-            ? getSubscriptionInfo(tenants.find((t) => t.id === inspectedTenantId)!)
+            ? getTenantSubscriptionInfo(tenants.find((t) => t.id === inspectedTenantId)!)
             : null
         }
         onClose={() => setInspectedTenantId(null)}
