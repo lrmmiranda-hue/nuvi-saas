@@ -681,7 +681,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <th className="py-3 px-3.5">Estabelecimento</th>
                   <th className="py-3 px-3.5">Responsável & Contato</th>
                   <th className="py-3 px-3.5">Plano Contratado</th>
-                  <th className="py-3 px-3.5">Renovação & Vencimento</th>
+                  <th className="py-3 px-3.5 text-right">Renovação & Vencimento</th>
                 </tr>
               </thead>
               <tbody className={`divide-y ${
