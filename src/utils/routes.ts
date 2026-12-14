@@ -207,7 +207,7 @@ export function parseCurrentRoute(tenants: Tenant[]): RouteResolution {
     }
 
     // SE ENCONTROU A LOJA:
-    if (subRoute === 'painel') {
+    if (subRoute === 'painel' || subRoute === 'admin') {
       return {
         role: 'tenant_admin',
         tenantSlugOrId: found.id,
