@@ -428,3 +428,24 @@ export interface GlobalSaaSConfig {
   plans: SaaSSubscriptionPlan[];
   promoBanner: SaaSPromoBanner;
 }
+
+export type DesignRequestType = 'cardapio' | 'flyer';
+export type FlyerCategory = 'promocao' | 'inauguracao' | 'patrocinio' | 'outro';
+export type DesignRequestStatus = 'pendente' | 'em_producao' | 'concluido';
+
+export interface DesignRequest {
+  id: string;
+  tenantId: string;
+  tenantName: string;
+  tenantSlug: string;
+  ownerPhone?: string;
+  type: DesignRequestType;
+  flyerCategory?: FlyerCategory;
+  templateId: string;
+  title: string;
+  description: string;
+  referenceImageUrl?: string;
+  finalArtUrl?: string;
+  status: DesignRequestStatus;
+  createdAt: string;
+}

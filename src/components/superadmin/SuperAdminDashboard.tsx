@@ -6,6 +6,9 @@ import { getSegmentById } from '../../data/businessSegments';
 import { MasterSettingsModal } from './MasterSettingsModal';
 import { MediaBankModal } from './MediaBankModal';
 import { TenantInspectorDrawer } from './TenantInspectorDrawer';
+import { DesignStudioView } from './DesignStudioView';
+import { getDesignRequests, updateDesignRequestStatus, attachFinalArtToRequest, deleteDesignRequest } from '../../utils/designRequestsStorage';
+import { DesignRequest, DesignRequestStatus } from '../../types';
 import { 
   Building2, 
   Store, 
@@ -403,8 +406,79 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
     });
   };
 
+  const [masterSection, setMasterSection] = useState<'lojas' | 'cardapios' | 'flyers'>('lojas');
+  const [designRequests, setDesignRequests] = useState<DesignRequest[]>(() => getDesignRequests());
+
+  const handleUpdateDesignStatus = (id: string, status: DesignRequestStatus) => {
+    setDesignRequests(updateDesignRequestStatus(id, status));
+  };
+
+  const handleAttachFinalArt = (id: string, finalArtUrl: string) => {
+    setDesignRequests(attachFinalArtToRequest(id, finalArtUrl));
+  };
+
+  const handleDeleteDesignRequest = (id: string) => {
+    setDesignRequests(deleteDesignRequest(id));
+  };
+
   return (
     <div className="space-y-6 pb-20">
+      {/* Navegação de Seções do Master */}
+      <div className="flex flex-wrap items-center gap-2 bg-white dark:bg-[#11161B] p-2 rounded-2xl border border-slate-200 dark:border-[#1C2631]">
+        <button
+          onClick={() => setMasterSection('lojas')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            masterSection === 'lojas'
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          Lojas & Métricas
+        </button>
+        <button
+          onClick={() => { setDesignRequests(getDesignRequests()); setMasterSection('cardapios'); }}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            masterSection === 'cardapios'
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          Cardápios Impressos ({designRequests.filter(r => r.type === 'cardapio' && r.status === 'pendente').length})
+        </button>
+        <button
+          onClick={() => { setDesignRequests(getDesignRequests()); setMasterSection('flyers'); }}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            masterSection === 'flyers'
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          Flyers & Artes ({designRequests.filter(r => r.type === 'flyer' && r.status === 'pendente').length})
+        </button>
+      </div>
+
+      {masterSection === 'cardapios' && (
+        <DesignStudioView
+          mode="cardapio"
+          requests={designRequests}
+          onUpdateStatus={handleUpdateDesignStatus}
+          onAttachFinalArt={handleAttachFinalArt}
+          onDeleteRequest={handleDeleteDesignRequest}
+        />
+      )}
+
+      {masterSection === 'flyers' && (
+        <DesignStudioView
+          mode="flyer"
+          requests={designRequests}
+          onUpdateStatus={handleUpdateDesignStatus}
+          onAttachFinalArt={handleAttachFinalArt}
+          onDeleteRequest={handleDeleteDesignRequest}
+        />
+      )}
+
+      {masterSection === 'lojas' && (
+      <>
 
       {/* Top Banner & KPIs */}
       <div className={`p-6 sm:p-8 rounded-2xl border transition-all ${
@@ -1249,6 +1323,8 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         }
         isFeatureAllowed={isFeatureAllowed}
       />
+      </>
+      )}
     </div>
   );
 };

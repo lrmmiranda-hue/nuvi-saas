@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { StoreUsersManager } from './StoreUsersManager';
+import { DesignRequestModal } from './DesignRequestModal';
+import { DesignRequest, DesignRequestType } from '../../types';
+import { getDesignRequests, deleteDesignRequest } from '../../utils/designRequestsStorage';
 import { StoreBrandingSettings } from './StoreBrandingSettings';
 import { TableQRCodeModal } from './TableQRCodeModal';
 import {
@@ -11,6 +14,7 @@ import {
   Settings as SettingsIcon,
   Store,
   Sparkles,
+  Trash2,
   Barcode,
   UtensilsCrossed,
   LayoutGrid,
@@ -60,6 +64,117 @@ export const StoreSettingsView: React.FC<StoreSettingsViewProps> = ({ isLight })
   } = useStore();
 
   const [activeSubTab, setActiveSubTab] = useState<SettingsSubmenuTab>('cadastrais');
+  const [designModalType, setDesignModalType] = useState<DesignRequestType | null>(null);
+  const [myDesignRequests, setMyDesignRequests] = useState<DesignRequest[]>(() => getDesignRequests());
+
+  const downloadArtAsFormat = (dataUrl: string, baseName: string, format: 'png' | 'jpeg' | 'webp' | 'pdf') => {
+    if (format === 'pdf') {
+      const win = window.open('', '_blank');
+      if (!win) return;
+      win.document.write(`<html><head><title>${baseName}</title><style>body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#fff;}img{max-width:100%;max-height:100vh;object-fit:contain;}@media print{body{margin:0;}}</style></head><body><img src="${dataUrl}" onload="window.print();" /></body></html>`);
+      win.document.close();
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      if (format === 'jpeg') {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(img, 0, 0);
+      const link = document.createElement('a');
+      link.download = `${baseName}.${format === 'jpeg' ? 'jpg' : format}`;
+      link.href = canvas.toDataURL(`image/${format}`, 0.95);
+      link.click();
+    };
+    img.src = dataUrl;
+  };
+
+  const downloadAnimatedVideo = async (dataUrl: string, baseName: string, kind: 'mp4' | 'gif') => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const mime = MediaRecorder.isTypeSupported('video/mp4')
+        ? 'video/mp4'
+        : 'video/webm';
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType: mime });
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${baseName}_animado.${kind === 'gif' ? 'webm' : mime.includes('mp4') ? 'mp4' : 'webm'}`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      recorder.start();
+      const durationMs = 3500;
+      const start = performance.now();
+
+      const drawFrame = (now: number) => {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / durationMs, 1);
+        const scale = 1 + 0.08 * Math.sin(progress * Math.PI);
+
+        ctx.fillStyle = '#0B0F12';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const baseRatio = Math.min(canvas.width / img.width, canvas.height / img.height);
+        const w = img.width * baseRatio * scale;
+        const h = img.height * baseRatio * scale;
+        ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+
+        if (progress < 1) {
+          requestAnimationFrame(drawFrame);
+        } else {
+          recorder.stop();
+        }
+      };
+      requestAnimationFrame(drawFrame);
+    };
+    img.src = dataUrl;
+  };
+
+  const shareToSocial = async (dataUrl: string, title: string, platform: 'whatsapp' | 'instagram') => {
+    try {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], `${title.toLowerCase().replace(/\s+/g, '_')}.png`, { type: 'image/png' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title,
+          text: `Confira: ${title}`,
+          files: [file],
+        });
+        return;
+      }
+    } catch {
+      // Fallback abaixo
+    }
+    if (platform === 'whatsapp') {
+      window.open(`https://wa.me/?text=${encodeURIComponent(`Confira: ${title}`)}`, '_blank');
+    } else {
+      downloadArtAsFormat(dataUrl, title.toLowerCase().replace(/\s+/g, '_'), 'png');
+      window.open('https://www.instagram.com/', '_blank');
+    }
+  };
 
   // Form states de dados cadastrais
   const [storeNameEdit, setStoreNameEdit] = useState(currentTenant?.name || '');
@@ -232,6 +347,13 @@ export const StoreSettingsView: React.FC<StoreSettingsViewProps> = ({ isLight })
       desc: 'Cadastrar funcionários, PIN e travar telas por função',
       icon: Users,
       badge: 'Equipe'
+    },
+    {
+      id: 'artes',
+      label: 'Cardápio Impresso & Flyers',
+      desc: 'Solicitar cardápio para imprimir e flyers de divulgação',
+      icon: Sparkles,
+      badge: 'Design'
     },
   ];
 
@@ -1244,6 +1366,159 @@ export const StoreSettingsView: React.FC<StoreSettingsViewProps> = ({ isLight })
           {/* ======================================================== */}
           {activeSubTab === 'usuarios' && (
             <StoreUsersManager isLight={isLight} />
+          )}
+
+          {activeSubTab === 'artes' && (
+            <div className="space-y-6">
+              <div className={`p-5 rounded-2xl border space-y-3 ${
+                isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-[#0E1318] border-[#1C2631]'
+              }`}>
+                <div>
+                  <h3 className={`text-sm font-extrabold ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    Solicitar Cardápio Impresso & Flyers
+                  </h3>
+                  <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
+                    Preencha o passo a passo com suas preferências para nossa equipe criar sua arte personalizada.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    onClick={() => setDesignModalType('cardapio')}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer"
+                  >
+                    Solicitar Cardápio Impresso
+                  </button>
+                  <button
+                    onClick={() => setDesignModalType('flyer')}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors cursor-pointer"
+                  >
+                    Solicitar Flyer / Promoção
+                  </button>
+                </div>
+              </div>
+
+              {designModalType && currentTenant && (
+                <DesignRequestModal
+                  tenant={currentTenant}
+                  initialType={designModalType}
+                  onClose={() => setDesignModalType(null)}
+                  onSuccess={() => {
+                    setMyDesignRequests(getDesignRequests());
+                    showAlert({
+                      title: 'Solicitação Enviada!',
+                      message: 'Seu pedido de arte foi enviado para o painel Master com sucesso.',
+                      variant: 'success',
+                    });
+                  }}
+                />
+              )}
+
+              {/* Lista de Solicitações e Artes Prontas do Lojista */}
+              <div className={`p-5 rounded-2xl border space-y-3 ${
+                isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-[#0E1318] border-[#1C2631]'
+              }`}>
+                <h4 className={`text-xs font-extrabold uppercase tracking-wider ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                  Minhas Solicitações & Artes Prontas
+                </h4>
+                {myDesignRequests.filter((r) => r.tenantId === currentTenant?.id).length === 0 ? (
+                  <p className={`text-xs py-4 text-center ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
+                    Você ainda não enviou nenhuma solicitação.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {myDesignRequests
+                      .filter((r) => r.tenantId === currentTenant?.id)
+                      .map((req) => (
+                        <div
+                          key={req.id}
+                          className={`p-4 rounded-xl border space-y-2.5 ${
+                            isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#11161B] border-[#1C2631]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className={`text-xs font-extrabold ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                              {req.title}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                req.status === 'concluido'
+                                  ? 'bg-emerald-100 text-emerald-700'
+                                  : req.status === 'em_producao'
+                                    ? 'bg-amber-100 text-amber-700'
+                                    : 'bg-blue-100 text-blue-700'
+                              }`}>
+                                {req.status === 'concluido' ? 'Pronto para Baixar' : req.status === 'em_producao' ? 'Em Produção' : 'Aguardando'}
+                              </span>
+                              <button
+                                onClick={() => setMyDesignRequests(deleteDesignRequest(req.id))}
+                                title="Excluir solicitação"
+                                className="p-1 bg-red-500/10 hover:bg-red-500/20 text-red-600 rounded-lg transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          {req.finalArtUrl && (
+                            <div className="space-y-2 pt-1">
+                              {req.finalArtUrl.startsWith('data:video/') || req.finalArtUrl.endsWith('.mp4') || req.finalArtUrl.endsWith('.webm') ? (
+                                <video
+                                  src={req.finalArtUrl}
+                                  autoPlay
+                                  loop
+                                  muted
+                                  playsInline
+                                  controls
+                                  className="w-full max-h-64 rounded-lg border border-slate-200 dark:border-neutral-700 bg-black"
+                                />
+                              ) : (
+                                <img src={req.finalArtUrl} alt="Arte Pronta" className="w-full max-h-48 object-contain rounded-lg border border-slate-200 dark:border-neutral-700 bg-black/20" />
+                              )}
+                              <div className="flex flex-wrap gap-1.5">
+                                {(['png', 'jpeg', 'webp', 'pdf'] as const).map((fmt) => (
+                                  <button
+                                    key={fmt}
+                                    onClick={() => downloadArtAsFormat(req.finalArtUrl!, req.title.toLowerCase().replace(/\s+/g, '_'), fmt)}
+                                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white uppercase cursor-pointer"
+                                  >
+                                    Baixar {fmt === 'jpeg' ? 'JPG' : fmt.toUpperCase()}
+                                  </button>
+                                ))}
+                                <button
+                                  onClick={() => downloadAnimatedVideo(req.finalArtUrl!, req.title.toLowerCase().replace(/\s+/g, '_'), 'mp4')}
+                                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white uppercase cursor-pointer"
+                                >
+                                  Baixar MP4 Animado
+                                </button>
+                                <button
+                                  onClick={() => downloadAnimatedVideo(req.finalArtUrl!, req.title.toLowerCase().replace(/\s+/g, '_'), 'gif')}
+                                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-purple-600 hover:bg-purple-700 text-white uppercase cursor-pointer"
+                                >
+                                  Baixar GIF Animado
+                                </button>
+                              </div>
+                              <div className="flex flex-wrap gap-1.5 pt-1">
+                                <button
+                                  onClick={() => shareToSocial(req.finalArtUrl!, req.title, 'whatsapp')}
+                                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#25D366] hover:bg-[#1ebe5d] text-white cursor-pointer"
+                                >
+                                  Enviar no Status WhatsApp
+                                </button>
+                                <button
+                                  onClick={() => shareToSocial(req.finalArtUrl!, req.title, 'instagram')}
+                                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-gradient-to-r from-pink-500 to-amber-500 hover:opacity-90 text-white cursor-pointer"
+                                >
+                                  Enviar no Story Instagram
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
+            </div>
           )}
 
           {/* ======================================================== */}
